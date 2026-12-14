@@ -41,7 +41,7 @@ Coming soon.
 
 ## References
 
-- [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100): SO-101 arm model and CAD
+- [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) (Apache-2.0): SO-101 arm model and CAD
 - [LeRobot](https://github.com/huggingface/lerobot): imitation learning framework (Hugging Face)
 - [MuJoCo](https://mujoco.org): physics simulation engine
 - [FLS](https://www.flsprogram.org): laparoscopic surgery training program, origin of the peg transfer task
