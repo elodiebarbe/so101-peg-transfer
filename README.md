@@ -7,7 +7,9 @@ Peg transfer is a standard training exercise in laparoscopic surgery.
 Goal: make the SO-101 perform a peg transfer, in simulation then on the real arm.
 
 ## Project status
-- [ ] Phase 1 – Simulation (MuJoCo): step 1, setup
+- [ ] Phase 1 – Simulation (MuJoCo)
+    - Step 1: setup and joint control
+    - Step 2: forward kinematics
 - [ ] Phase 2 – Real arm
 
 ## Installation
@@ -18,16 +20,19 @@ Tested on macOS (Apple Silicon), Python 3.12.
 conda create -n rob python=3.12
 conda activate rob
 pip install -r requirements.txt
-git clone https://github.com/TheRobotStudio/SO-ARM100.git
+git clone https://github.com/elodiebarbe/so101-peg-transfer.git
+git clone https://github.com/TheRobotStudio/SO-ARM100.git # next to this repo, not inside 
+cd so101-peg-transfer
+pip install -r requirements.txt
 ```
 
 ## Usage
 
 ```bash
-mjpython etape1.py
+mjpython etape1.py # opens the viewer, moves each joint one at a time
+python etape2.py # validates forward kinematics against MuJoCo (100 random configs)
+python etape2_workspace.py # plots the reachable workspace (2000 random configs)
 ```
-
-A MuJoCo window opens with the SO-101 arm, moving its joints one at a time.
 
 On macOS, `mjpython` is required to open the viewer.
 
@@ -35,9 +40,23 @@ On macOS, `mjpython` is required to open the viewer.
 - `README.md`
 - `requirements.txt`
 - `.gitignore`
+- `so101/fk.py`: forward kinematics (homogeneous transforms)
+- `etape1.py`: setup and joint control in simulation
+- `etape2.py`: forward kinematics validation
+- `etape2_workspace.py`: workspace plot
+- `results/`: numerical results (CSV)
+- `media/`: figures and videos
 
 ## Results
-Coming soon.
+
+### Forward kinematics
+
+I implemented forward kinematics from scratch as a product of homogeneous transforms: for each link, a fixed transform (position + orientation from the MuJoCo model) followed by a rotation of the joint angle around its local z axis.
+
+Validated against MuJoCo on 100 random joint configurations within the joint limits (results/fk_validation.csv) :
+- mean position error : 1.1e-13 mm
+- max position error : 2.3e-13 mm
+The error is at machine precision: the implementation matches the simulator exactly.
 
 ## References
 
