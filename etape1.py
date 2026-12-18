@@ -10,7 +10,7 @@ import numpy as np
 SCENE = Path(__file__).resolve().parent.parent / "SO-ARM100" / "Simulation" / "SO101" / "scene.xml"
 
 DURATION = 4.0 #en s
-AMPLITUDE = 0.6 #60%
+AMPLITUDE = 0.3 #30%
 
 def target_angle(t, lower, upper) : # fonction qui donne la consigne d'angle
     s = np.sin(2 * np.pi * t / DURATION)
