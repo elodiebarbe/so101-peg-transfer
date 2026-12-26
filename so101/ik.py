@@ -26,9 +26,21 @@ def ik(target, q_init, model):
         x = np.linalg.solve(A, error)
         dq = Jt @ x
         q = q + dq
-        np.clip(q, low, high)
+        q = np.clip(q, low, high)
     return q, i
 
+def ik_restarts(target, model, rng, n_tries=100):
+    q_init = np.zeros(5) 
+    low = model.jnt_range[:5, 0]
+    high = model.jnt_range[:5, 1]
+    for i in range (n_tries):
+        q, n_iter = ik(target, q_init, model)
+        error = target - fk(q, model)
+        if np.linalg.norm(error) < 1e-4:
+            return q, n_iter
+        else:
+            q_init = rng.uniform(low, high)
+    return q, n_iter
 
 if __name__ == "__main__": # test
     import mujoco

@@ -2,7 +2,7 @@ from pathlib import Path # module de gestion de chemins de fichiers
 import mujoco
 from so101.fk import fk
 import numpy as np
-from so101.ik import ik
+from so101.ik import ik_restarts
 
 SCENE = Path(__file__).resolve().parent.parent / "SO-ARM100" / "Simulation" / "SO101" / "scene.xml"
 RESULTS = Path(__file__).resolve().parent / "results" # nouveau : dossier des résultats
@@ -25,7 +25,7 @@ def main() : # par défaut, on ouvre le viewer
     for i in range (20):
         q = rng.uniform(low,high)
         target = fk(q, model)
-        q_sol, n_iter = ik(target, np.zeros(5), model)
+        q_sol, n_iter = ik_restarts(target, model, rng)
         iters.append(n_iter)
         error = np.linalg.norm(target - fk(q_sol, model))
         errors.append(error)
