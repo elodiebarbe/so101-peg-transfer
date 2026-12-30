@@ -29,6 +29,28 @@ def ik(target, q_init, model):
         q = np.clip(q, low, high)
     return q, i
 
+def ik_down(target, q_init, model):
+    lam = 0.01
+    I = np.eye(4)
+    q = q_init.copy()
+    low = model.jnt_range[:5, 0]
+    high = model.jnt_range[:5, 1]
+    for i in range (200):
+        error = target - fk(q, model)
+        tilt_error = np.pi/2 - (q[1]+q[2]+q[3])  # ce qu'il manque pour arriver à pi/2
+        error = np.append(error, tilt_error)  # 3 nombres + 1 = 4 nombres
+        if np.linalg.norm(error) < 1e-4:
+            break
+        J = jacobian(q, model)
+        J = np.vstack([J, [0, 1, 1, 1, 0]])
+        Jt = J.T
+        A = J @ Jt + lam**2 * I
+        x = np.linalg.solve(A, error)
+        dq = Jt @ x
+        q = q + dq
+        q = np.clip(q, low, high)
+    return q, i
+
 def ik_restarts(target, model, rng, n_tries=100):
     q_init = np.zeros(5) 
     low = model.jnt_range[:5, 0]
@@ -36,6 +58,21 @@ def ik_restarts(target, model, rng, n_tries=100):
     for i in range (n_tries):
         q, n_iter = ik(target, q_init, model)
         error = target - fk(q, model)
+        if np.linalg.norm(error) < 1e-4:
+            return q, n_iter
+        else:
+            q_init = rng.uniform(low, high)
+    return q, n_iter
+
+def ik_down_restarts(target, model, rng, n_tries=100):
+    q_init = np.zeros(5) 
+    low = model.jnt_range[:5, 0]
+    high = model.jnt_range[:5, 1]
+    for i in range (n_tries):
+        q, n_iter = ik_down(target, q_init, model)
+        error = target - fk(q, model)
+        tilt_error = np.pi/2 - (q[1] + q[2] + q[3])
+        error = np.append(error, tilt_error)
         if np.linalg.norm(error) < 1e-4:
             return q, n_iter
         else:
