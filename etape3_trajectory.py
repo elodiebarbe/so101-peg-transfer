@@ -69,7 +69,7 @@ def main(use_viewer=True) : # par défaut, on ouvre le viewer
     # position finale de la pince (x, y, z) en mètres
     gripper_pos = data.site("gripperframe").xpos
     print("done. final gripper position:", np.round(gripper_pos, 3), "m")
-    print("error position:", np.round(np.linalg.norm((gripper_pos - target)*1000), 3), "mm")
+    print("position error :", np.round(np.linalg.norm((gripper_pos - target)*1000), 3), "mm")
     
     q_ref = np.degrees(q_ref) # tableau : une ligne par instant, une colonne par articulation
     q_real = np.degrees(q_real)
