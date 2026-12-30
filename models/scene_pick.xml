@@ -1,0 +1,10 @@
+<mujoco model="pick">
+    <include file="../../SO-ARM100/Simulation/SO101/scene.xml"/>
+    <compiler meshdir="../../SO-ARM100/Simulation/SO101/assets"/>
+    <worldbody>
+        <body name="cube" pos="0.25 0 0.05">
+            <freejoint/>
+            <geom type="box" size="0.0125 0.0125 0.0125" mass="0.03" rgba="1 0.4 0 1"/>      
+        </body>  
+    </worldbody>
+</mujoco>
