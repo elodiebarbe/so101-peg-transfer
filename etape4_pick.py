@@ -28,6 +28,21 @@ def move_to(model, data, target, T):
     while data.time - t1 < T_wait :
         mujoco.mj_step(model, data)
 
+def move_gripper(model, data, value, T):
+    
+    t0 = data.time
+    q0 = data.qpos[5].copy()
+
+    while data.time - t0 < T:
+        data.ctrl[5] = quintic(q0, value, T, data.time - t0)
+        mujoco.mj_step(model, data)
+    
+    T_wait = 1
+    t1 = data.time
+
+    while data.time - t1 < T_wait :
+        mujoco.mj_step(model, data)
+
 
 def main() :
     
@@ -38,7 +53,25 @@ def main() :
 
     T = 3
 
-    target = np.array([0.25, 0, 0.06])
+    data.ctrl[5] = 1.0
+
+    target = np.array([0.228, 0, 0.06])
+    move_to(model, data, target, T)
+    error = np.linalg.norm(target - data.site("gripperframe").xpos)
+    print("target :",target,"error :", error)
+    print("cube",data.body("cube").xpos)
+
+    target = np.array([0.228, 0, 0.0125])
+    move_to(model, data, target, T)
+    error = np.linalg.norm(target - data.site("gripperframe").xpos)
+    print("target :",target,"error :", error)
+    print("cube",data.body("cube").xpos)
+
+    T_gripper = 1
+    value = 0.1
+    move_gripper(model, data, value, T_gripper)
+
+    target = np.array([0.228, 0, 0.06])
     move_to(model, data, target, T)
     error = np.linalg.norm(target - data.site("gripperframe").xpos)
     print("target :",target,"error :", error)
