@@ -2,6 +2,7 @@ import sys
 import time # module de gestion du temps
 from pathlib import Path # module de gestion de chemins de fichiers
 import mujoco
+import mujoco.viewer
 import numpy as np
 from so101.fk import fk
 from so101.ik import ik_down_restarts
@@ -11,7 +12,7 @@ RESULTS = Path(__file__).resolve().parent / "results"
 SCENE = Path(__file__).resolve().parent / "models" / "scene_pick.xml"
 
 
-def move_to(model, data, target, T):
+def move_to(model, data, target, T, viewer):
     
     rng = np.random.default_rng(0)
     t0 = data.time
@@ -20,28 +21,33 @@ def move_to(model, data, target, T):
 
     while data.time - t0 < T:
         data.ctrl[:5] = quintic(q0, qf, T, data.time - t0)
-        mujoco.mj_step(model, data)
+        step(model, data, viewer)
 
     T_wait = 1
     t1 = data.time
 
     while data.time - t1 < T_wait :
-        mujoco.mj_step(model, data)
+        step(model, data, viewer)
 
-def move_gripper(model, data, value, T):
+def move_gripper(model, data, value, T, viewer):
     
     t0 = data.time
     q0 = data.qpos[5].copy()
 
     while data.time - t0 < T:
         data.ctrl[5] = quintic(q0, value, T, data.time - t0)
-        mujoco.mj_step(model, data)
+        step(model, data, viewer)
     
     T_wait = 1
     t1 = data.time
 
     while data.time - t1 < T_wait :
-        mujoco.mj_step(model, data)
+        step(model, data, viewer)
+
+def step(model, data, viewer):
+    mujoco.mj_step(model, data)
+    viewer.sync()  # met à jour la fenêtre
+    time.sleep(model.opt.timestep)  # ralentit pour suivre à peu près le temps réel
 
 
 def main() :
@@ -55,28 +61,32 @@ def main() :
 
     data.ctrl[5] = 1.0
 
-    target = np.array([0.228, 0, 0.06])
-    move_to(model, data, target, T)
-    error = np.linalg.norm(target - data.site("gripperframe").xpos)
-    print("target :",target,"error :", error)
-    print("cube",data.body("cube").xpos)
 
-    target = np.array([0.228, 0, 0.0125])
-    move_to(model, data, target, T)
-    error = np.linalg.norm(target - data.site("gripperframe").xpos)
-    print("target :",target,"error :", error)
-    print("cube",data.body("cube").xpos)
 
-    T_gripper = 1
-    value = 0.1
-    move_gripper(model, data, value, T_gripper)
+    with mujoco.viewer.launch_passive(model, data) as viewer:
+        
+        target = np.array([0.228, 0, 0.06])
+        move_to(model, data, target, T, viewer)
+        error = np.linalg.norm(target - data.site("gripperframe").xpos)
+        print("target :",target,"error :", error)
+        print("cube",data.body("cube").xpos)
 
-    target = np.array([0.228, 0, 0.06])
-    move_to(model, data, target, T)
-    error = np.linalg.norm(target - data.site("gripperframe").xpos)
-    print("target :",target,"error :", error)
-    print("cube",data.body("cube").xpos)
-    
+        target = np.array([0.228, 0, 0.0125])
+        move_to(model, data, target, T, viewer)
+        error = np.linalg.norm(target - data.site("gripperframe").xpos)
+        print("target :",target,"error :", error)
+        print("cube",data.body("cube").xpos)
+
+        T_gripper = 1
+        value = 0.1
+        move_gripper(model, data, value, T_gripper, viewer)
+
+        target = np.array([0.228, 0, 0.06])
+        move_to(model, data, target, T, viewer)
+        error = np.linalg.norm(target - data.site("gripperframe").xpos)
+        print("target :",target,"error :", error)
+        print("cube",data.body("cube").xpos)
+        
     
 if __name__ == "__main__": 
     main()
