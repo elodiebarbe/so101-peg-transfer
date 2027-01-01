@@ -86,7 +86,27 @@ def main() :
         error = np.linalg.norm(target - data.site("gripperframe").xpos)
         print("target :",target,"error :", error)
         print("cube",data.body("cube").xpos)
-        
+
+        target = np.array([0.187, 0.12, 0.06])
+        move_to(model, data, target, T, viewer)
+        error = np.linalg.norm(target - data.site("gripperframe").xpos)
+        print("target :",target,"error :", error)
+        print("cube",data.body("cube").xpos)
+
+        target = np.array([0.187, 0.12, 0.0135])
+        move_to(model, data, target, T, viewer)
+        error = np.linalg.norm(target - data.site("gripperframe").xpos)
+        print("target :",target,"error :", error)
+        print("cube",data.body("cube").xpos)
+
+        value = 1
+        move_gripper(model, data, value, T_gripper, viewer)
+
+        target = np.array([0.187, 0.12, 0.06])
+        move_to(model, data, target, T, viewer)
+        error = np.linalg.norm(target - data.site("gripperframe").xpos)
+        print("target :",target,"error :", error)
+        print("cube",data.body("cube").xpos)
     
 if __name__ == "__main__": 
     main()
