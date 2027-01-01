@@ -51,8 +51,8 @@ def ik_down(target, q_init, model):
         q = np.clip(q, low, high)
     return q, i
 
-def ik_restarts(target, model, rng, n_tries=100):
-    q_init = np.zeros(5) 
+def ik_restarts(target, model, rng, q_start, n_tries=100):
+    q_init = q_start.copy()
     low = model.jnt_range[:5, 0]
     high = model.jnt_range[:5, 1]
     for i in range (n_tries):
@@ -64,8 +64,8 @@ def ik_restarts(target, model, rng, n_tries=100):
             q_init = rng.uniform(low, high)
     return q, n_iter
 
-def ik_down_restarts(target, model, rng, n_tries=100):
-    q_init = np.zeros(5) 
+def ik_down_restarts(target, model, rng, q_start, n_tries=100):
+    q_init = q_start.copy()
     low = model.jnt_range[:5, 0]
     high = model.jnt_range[:5, 1]
     for i in range (n_tries):

@@ -17,7 +17,7 @@ def move_to(model, data, target, T, viewer):
     rng = np.random.default_rng(0)
     t0 = data.time
     q0 = data.qpos[:5].copy()
-    qf = ik_down_restarts(target, model, rng)[0]
+    qf = ik_down_restarts(target, model, rng, q0)[0]
 
     while data.time - t0 < T:
         data.ctrl[:5] = quintic(q0, qf, T, data.time - t0)

@@ -1,7 +1,7 @@
 <mujoco model="pick">
     <include file="../../SO-ARM100/Simulation/SO101/scene.xml"/>
     <compiler meshdir="../../SO-ARM100/Simulation/SO101/assets"/>
-    <option cone="elliptic" impratio="10"/>
+    <option cone="elliptic" impratio="50"/>
     <worldbody>
         <body name="cube" pos="0.25 0 0.05">
             <freejoint/>
