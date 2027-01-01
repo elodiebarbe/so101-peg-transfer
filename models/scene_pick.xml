@@ -5,6 +5,8 @@
         <body name="cube" pos="0.25 0 0.05">
             <freejoint/>
             <geom type="box" size="0.0125 0.0125 0.0125" mass="0.03" rgba="1 0.4 0 1"/>      
-        </body>  
+        </body>
+        <geom type="cylinder" size="0.03 0.001" pos="0.2 0.12 0.001" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+        <camera name ="video" pos="0.368 -0.697 0.665" xyaxes="0.962 0.273 0.000 -0.160 0.565 0.810"/>
     </worldbody>
 </mujoco>
